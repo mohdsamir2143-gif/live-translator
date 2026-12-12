@@ -58,7 +58,7 @@
   .sensrow input[type=range]{ width:150px; accent-color:#7c3aed; cursor:pointer; }
   .holdbtn{ margin-top:8px; border:none; cursor:pointer; padding:10px 20px; border-radius:999px; font-size:14px; font-weight:800; background:linear-gradient(145deg,#f59e0b,#ef4444); color:#fff; box-shadow:0 6px 16px rgba(239,68,68,.35); touch-action:none; user-select:none; -webkit-user-select:none; }
   .holdbtn:active{ transform:scale(.97); }
-  .options{ display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:center; margin:16px 0 4px; font-size:13px; font-weight:600; color:#334155; }
+  .options{ display:flex; flex-wrap:wrap; gap:8px 16px; justify-content:center; margin:16px 0 4px; font-size:13px; font-weight:700; color:#334155; }
   .options label{ text-transform:none; letter-spacing:0; font-size:13px; font-weight:600; color:#334155; display:inline; margin:0; cursor:pointer; }
   .options input{ width:15px; height:15px; vertical-align:-2px; accent-color:#7c3aed; cursor:pointer; }
   .actions{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:16px; }
@@ -230,11 +230,12 @@ const LANGS = [
   {code:"ru-RU", base:"ru", name:"Russian — Русский"}
 ];
 
-// ---------- Elements ----------
+/* ---------- Elements ----------
+   (All elements are obtained once at the top of the script) */
 const modeDirectBtn = document.getElementById("modeDirect");
 const modeConvBtn = document.getElementById("modeConv");
 const directView = document.getElementById("directView");
-const convView = document.getElementById("convView");
+const convView  = document.getElementById("convView");
 
 const fromSel = document.getElementById("fromLang");
 const toSel   = document.getElementById("toLang");
@@ -252,7 +253,7 @@ const pulseWrap = document.getElementById("pulseWrap");
 const srcPanel= document.getElementById("srcPanel");
 const warnBox = document.getElementById("warnBox");
 
-// Conv elements
+/* Conv elements */
 const leftMicBtn = document.getElementById("leftMicBtn");
 const rightMicBtn = document.getElementById("rightMicBtn");
 const holdBtn   = document.getElementById("holdBtn");
@@ -271,6 +272,72 @@ let leftInterimTimer=null, rightInterimTimer=null;
 let lastSpeechLeft=0, lastSpeechRight=0;
 let leftSpeechDetected=false, rightSpeechDetected=false;
 let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
+
+/* ---------- Language list ---------- */
+const LANGS = [
+  {code:"hi-IN", base:"hi", name:"Hindi — हिंदी"},
+  {code:"en-IN", base:"en", name:"English (India)"},
+  {code:"en-US", base:"en", name:"English (US)"},
+  {code:"mr-IN", base:"mr", name:"Marathi — मराठी"},
+  {code:"bn-IN", base:"bn", name:"Bengali — বাংলা"},
+  {code:"ta-IN", base:"ta", name:"Tamil — தமிழ்"},
+  {code:"te-IN", base:"te", name:"Telugu — తెలుగు"},
+  {code:"ur-IN", base:"ur", name:"Urdu — اردو"},
+  {code:"gu-IN", base:"gu", name:"Gujarati — ગુજરાતી"},
+  {code:"kn-IN", base:"kn", name:"Kannada — ಕನ್ನಡ"},
+  {code:"ml-IN", base:"ml", name:"Malayalam — മലയാളം"},
+  {code:"pa-IN", base:"pa", name:"Punjabi — ਪੰਜਾਬੀ"},
+  {code:"es-ES", base:"es", name:"Spanish — Español"},
+  {code:"fr-FR", base:"fr", name:"French — Français"},
+  {code:"de-DE", base:"de", name:"German — Deutsch"},
+  {code:"ja-JP", base:"ja", name:"Japanese — 日本語"},
+  {code:"ko-KR", base:"ko", name:"Korean — 한국어"},
+  {code:"ar-SA", base:"ar", name:"Arabic — العربية"},
+  {code:"ru-RU", base:"ru", name:"Russian — Русский"}
+];
+
+/* ---------- Elements ---------- */
+const modeDirectBtn = document.getElementById("modeDirect");
+const modeConvBtn = document.getElementById("modeConv");
+const directView = document.getElementById("directView");
+const convView  = document.getElementById("convView");
+
+const fromSel = document.getElementById("fromLang");
+const toSel   = document.getElementById("toLang");
+const leftSel = document.getElementById("leftLang");
+const rightSel= document.getElementById("rightLang");
+
+const srcText = document.getElementById("srcText");
+const tgtText = document.getElementById("tgtText");
+const leftText= document.getElementById("leftText");
+const rightText= document.getElementById("rightText");
+
+const micBtn  = document.getElementById("micBtn");
+const statusEl= document.getElementById("status");
+const pulseWrap = document.getElementById("pulseWrap");
+const srcPanel= document.getElementById("srcPanel");
+const warnBox = document.getElementById("warnBox");
+
+/* Conv elements */
+const leftMicBtn = document.getElementById("leftMicBtn");
+const rightMicBtn = document.getElementById("rightMicBtn");
+const holdBtn   = document.getElementById("holdBtn");
+const leftPanel = document.getElementById("leftPanel");
+const rightPanel= document.getElementById("rightPanel");
+const leftLabelEl = document.getElementById("leftLabel");
+const rightLabelEl= document.getElementById("rightLabel");
+
+let window._micIntent = false;
+let window._holdMode = false;
+let leftListening = false, rightListening = false;
+let leftFinal="", leftInterim="";
+let rightFinal="", rightInterim="";
+let leftFinalTimer=null, rightFinalTimer=null;
+let leftInterimTimer=null, rightInterimTimer=null;
+let lastSpeechLeft=0, lastSpeechRight=0;
+let leftSpeechDetected=false, rightSpeechDetected=false;
+let leftFinalTranscript="", leftInterimText="";
+let rightFinalTranscript="", rightInterimText="";
 
 /* ---------- Language setup ---------- */
 const LANGS = [
@@ -329,7 +396,8 @@ let leftFinalTimer=null, rightFinalTimer=null;
 let leftInterimTimer=null, rightInterimTimer=null;
 let lastSpeechLeft=0, lastSpeechRight=0;
 let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
+let leftFinalTranscript="", leftInterimText="";
+let rightFinalTranscript="", rightInterimText="";
 
 /* ---------- Language setup ---------- */
 const LANGS = [
@@ -388,7 +456,8 @@ let leftFinalTimer=null, rightFinalTimer=null;
 let leftInterimTimer=null, rightInterimTimer=null;
 let lastSpeechLeft=0, lastSpeechRight=0;
 let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
+let leftFinalTranscript="", leftInterimText="";
+let rightFinalTranscript="", rightInterimText="";
 
 /* ---------- Language setup ---------- */
 const LANGS = [
@@ -447,7 +516,8 @@ let leftFinalTimer=null, rightFinalTimer=null;
 let leftInterimTimer=null, rightInterimTimer=null;
 let lastSpeechLeft=0, lastSpeechRight=0;
 let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
+let leftFinalTranscript="", leftInterimText="";
+let rightFinalTranscript="", rightInterimText="";
 
 /* ---------- Language setup ---------- */
 const LANGS = [
@@ -506,7 +576,8 @@ let leftFinalTimer=null, rightFinalTimer=null;
 let leftInterimTimer=null, rightInterimTimer=null;
 let lastSpeechLeft=0, lastSpeechRight=0;
 let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
+let leftFinalTranscript="", leftInterimText="";
+let rightFinalTranscript="", rightInterimText="";
 
 /* ---------- Language setup ---------- */
 const LANGS = [
@@ -565,7 +636,8 @@ let leftFinalTimer=null, rightFinalTimer=null;
 let leftInterimTimer=null, rightInterimTimer=null;
 let lastSpeechLeft=0, lastSpeechRight=0;
 let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
+let leftFinalTranscript="", leftInterimText="";
+let rightFinalTranscript="", rightInterimText="";
 
 /* ---------- Language setup ---------- */
 const LANGS = [
@@ -608,730 +680,4 @@ const warnBox = document.getElementById("warnBox");
 
 /* Conv elements */
 const leftMicBtn = document.getElementById("leftMicBtn");
-const rightMicBtn = document.getElementById("rightMicBtn");
-const holdBtn   = document.getElementById("holdBtn");
-const leftPanel = document.getElementById("leftPanel");
-const rightPanel= document.getElementById("rightPanel");
-const leftLabelEl = document.getElementById("leftLabel");
-const rightLabelEl= document.getElementById("rightLabel");
-
-let window._micIntent = false;
-let window._holdMode = false;
-let leftListening = false, rightListening = false;
-let leftFinal="", leftInterim="";
-let rightFinal="", rightInterim="";
-let leftFinalTimer=null, rightFinalTimer=null;
-let leftInterimTimer=null, rightInterimTimer=null;
-let lastSpeechLeft=0, lastSpeechRight=0;
-let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
-
-/* ---------- Language setup ---------- */
-const LANGS = [
-  {code:"hi-IN", base:"hi", name:"Hindi — हिंदी"},
-  {code:"en-IN", base:"en", name:"English (India)"},
-  {code:"en-US", base:"en", name:"English (US)"},
-  {code:"mr-IN", base:"mr", name:"Marathi — मराठी"},
-  {code:"bn-IN", base:"bn", name:"Bengali — বাংলা"},
-  {code:"ta-IN", base:"ta", name:"Tamil — தமிழ்"},
-  {code:"te-IN", base:"te", name:"Telugu — తెలుగు"},
-  {code:"ur-IN", base:"ur", name:"Urdu — اردو"},
-  {code:"gu-IN", base:"gu", name:"Gujarati — ગુજરાતી"},
-  {code:"kn-IN", base:"kn", name:"Kannada — ಕನ್ನಡ"},
-  {code:"ml-IN", base:"ml", name:"Malayalam — മലയാളം"},
-  {code:"pa-IN", base:"pa", name:"Punjabi — ਪੰਜਾਬੀ"},
-  {code:"es-ES", base:"es", name:"Spanish — Español"},
-  {code:"fr-FR", base:"fr", name:"French — Français"},
-  {code:"de-DE", base:"de", name:"German — Deutsch"},
-  {code:"ja-JP", base:"ja", name:"Japanese — 日本語"},
-  {code:"ko-KR", base:"ko", name:"Korean — 한국어"},
-  {code:"ar-SA", base:"ar", name:"Arabic — العربية"},
-  {code:"ru-RU", base:"ru", name:"Russian — Русский"}
-];
-
-const fromSel = document.getElementById("fromLang");
-const toSel   = document.getElementById("toLang");
-const leftSel = document.getElementById("leftLang");
-const rightSel= document.getElementById("rightLang");
-
-const srcText = document.getElementById("srcText");
-const tgtText = document.getElementById("tgtText");
-const leftText= document.getElementById("leftText");
-const rightText= document.getElementById("rightText");
-
-const micBtn  = document.getElementById("micBtn");
-const statusEl= document.getElementById("status");
-const pulseWrap = document.getElementById("pulseWrap");
-const srcPanel= document.getElementById("srcPanel");
-const warnBox = document.getElementById("warnBox");
-
-/* Conv elements */
-const leftMicBtn = document.getElementById("leftMicBtn");
-const rightMicBtn = document.getElementById("rightMicBtn");
-const holdBtn   = document.getElementById("holdBtn");
-const leftPanel = document.getElementById("leftPanel");
-const rightPanel= document.getElementById("rightPanel");
-const leftLabelEl = document.getElementById("leftLabel");
-const rightLabelEl= document.getElementById("rightLabel");
-
-let window._micIntent = false;
-let window._holdMode = false;
-let leftListening = false, rightListening = false;
-let leftFinal="", leftInterim="";
-let rightFinal="", rightInterim="";
-let leftFinalTimer=null, rightFinalTimer=null;
-let leftInterimTimer=null, rightInterimTimer=null;
-let lastSpeechLeft=0, lastSpeechRight=0;
-let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
-
-/* ---------- Language setup ---------- */
-const LANGS = [
-  {code:"hi-IN", base:"hi", name:"Hindi — हिंदी"},
-  {code:"en-IN", base:"en", name:"English (India)"},
-  {code:"en-US", base:"en", name:"English (US)"},
-  {code:"mr-IN", base:"mr", name:"Marathi — मराठी"},
-  {code:"bn-IN", base:"bn", name:"Bengali — বাংলা"},
-  {code:"ta-IN", base:"ta", name:"Tamil — தமிழ்"},
-  {code:"te-IN", base:"te", name:"Telugu — తెలుగు"},
-  {code:"ur-IN", base:"ur", name:"Urdu — اردو"},
-  {code:"gu-IN", base:"gu", name:"Gujarati — ગુજરાતી"},
-  {code:"kn-IN", base:"kn", name:"Kannada — ಕನ್ನಡ"},
-  {code:"ml-IN", base:"ml", name:"Malayalam — മലയാളം"},
-  {code:"pa-IN", base:"pa", name:"Punjabi — ਪੰਜਾਬੀ"},
-  {code:"es-ES", base:"es", name:"Spanish — Español"},
-  {code:"fr-FR", base:"fr", name:"French — Français"},
-  {code:"de-DE", base:"de", name:"German — Deutsch"},
-  {code:"ja-JP", base:"ja", name:"Japanese — 日本語"},
-  {code:"ko-KR", base:"ko", name:"Korean — 한국어"},
-  {code:"ar-SA", base:"ar", name:"Arabic — العربية"},
-  {code:"ru-RU", base:"ru", name:"Russian — Русский"}
-];
-
-const fromSel = document.getElementById("fromLang");
-const toSel   = document.getElementById("toLang");
-const leftSel = document.getElementById("leftLang");
-const rightSel= document.getElementById("rightLang");
-
-const srcText = document.getElementById("srcText");
-const tgtText = document.getElementById("tgtText");
-const leftText= document.getElementById("leftText");
-const rightText= document.getElementById("rightText");
-
-const micBtn  = document.getElementById("micBtn");
-const statusEl= document.getElementById("status");
-const pulseWrap = document.getElementById("pulseWrap");
-const srcPanel= document.getElementById("srcPanel");
-const warnBox = document.getElementById("warnBox");
-
-/* Conv elements */
-const leftMicBtn = document.getElementById("leftMicBtn");
-const rightMicBtn = document.getElementById("rightMicBtn");
-const holdBtn   = document.getElementById("holdBtn");
-const leftPanel = document.getElementById("leftPanel");
-const rightPanel= document.getElementById("rightPanel");
-const leftLabelEl = document.getElementById("leftLabel");
-const rightLabelEl= document.getElementById("rightLabel");
-
-let window._micIntent = false;
-let window._holdMode = false;
-let leftListening = false, rightListening = false;
-let leftFinal="", leftInterim="";
-let rightFinal="", rightInterim="";
-let leftFinalTimer=null, rightFinalTimer=null;
-let leftInterimTimer=null, rightInterimTimer=null;
-let lastSpeechLeft=0, lastSpeechRight=0;
-let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
-
-/* ---------- Language setup ---------- */
-const LANGS = [
-  {code:"hi-IN", base:"hi", name:"Hindi — हिंदी"},
-  {code:"en-IN", base:"en", name:"English (India)"},
-  {code:"en-US", base:"en", name:"English (US)"},
-  {code:"mr-IN", base:"mr", name:"Marathi — मराठी"},
-  {code:"bn-IN", base:"bn", name:"Bengali — বাংলা"},
-  {code:"ta-IN", base:"ta", name:"Tamil — தமிழ்"},
-  {code:"te-IN", base:"te", name:"Telugu — తెలుగు"},
-  {code:"ur-IN", base:"ur", name:"Urdu — اردو"},
-  {code:"gu-IN", base:"gu", name:"Gujarati — ગુજરાતી"},
-  {code:"kn-IN", base:"kn", name:"Kannada — ಕನ್ನಡ"},
-  {code:"ml-IN", base:"ml", name:"Malayalam — മലയാളം"},
-  {code:"pa-IN", base:"pa", name:"Punjabi — ਪੰਜਾਬੀ"},
-  {code:"es-ES", base:"es", name:"Spanish — Español"},
-  {code:"fr-FR", base:"fr", name:"French — Français"},
-  {code:"de-DE", base:"de", name:"German — Deutsch"},
-  {code:"ja-JP", base:"ja", name:"Japanese — 日本語"},
-  {code:"ko-KR", base:"ko", name:"Korean — 한국어"},
-  {code:"ar-SA", base:"ar", name:"Arabic — العربية"},
-  {code:"ru-RU", base:"ru", name:"Russian — Русский"}
-];
-
-const fromSel = document.getElementById("fromLang");
-const toSel   = document.getElementById("toLang");
-const leftSel = document.getElementById("leftLang");
-const rightSel= document.getElementById("rightLang");
-
-const srcText = document.getElementById("srcText");
-const tgtText = document.getElementById("tgtText");
-const leftText= document.getElementById("leftText");
-const rightText= document.getElementById("rightText");
-
-const micBtn  = document.getElementById("micBtn");
-const statusEl= document.getElementById("status");
-const pulseWrap = document.getElementById("pulseWrap");
-const srcPanel= document.getElementById("srcPanel");
-const warnBox = document.getElementById("warnBox");
-
-/* Conv elements */
-const leftMicBtn = document.getElementById("leftMicBtn");
-const rightMicBtn = document.getElementById("rightMicBtn");
-const holdBtn   = document.getElementById("holdBtn");
-const leftPanel = document.getElementById("leftPanel");
-const rightPanel= document.getElementById("rightPanel");
-const leftLabelEl = document.getElementById("leftLabel");
-const rightLabelEl= document.getElementById("rightLabel");
-
-let window._micIntent = false;
-let window._holdMode = false;
-let leftListening = false, rightListening = false;
-let leftFinal="", leftInterim="";
-let rightFinal="", rightInterim="";
-let leftFinalTimer=null, rightFinalTimer=null;
-let leftInterimTimer=null, rightInterimTimer=null;
-let lastSpeechLeft=0, lastSpeechRight=0;
-let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
-
-/* ---------- Language setup ---------- */
-const LANGS = [
-  {code:"hi-IN", base:"hi", name:"Hindi — हिंदी"},
-  {code:"en-IN", base:"en", name:"English (India)"},
-  {code:"en-US", base:"en", name:"English (US)"},
-  {code:"mr-IN", base:"mr", name:"Marathi — मराठी"},
-  {code:"bn-IN", base:"bn", name:"Bengali — বাংলা"},
-  {code:"ta-IN", base:"ta", name:"Tamil — தமிழ்"},
-  {code:"te-IN", base:"te", name:"Telugu — తెలుగు"},
-  {code:"ur-IN", base:"ur", name:"Urdu — اردو"},
-  {code:"gu-IN", base:"gu", name:"Gujarati — ગુજરાતી"},
-  {code:"kn-IN", base:"kn", name:"Kannada — ಕನ್ನಡ"},
-  {code:"ml-IN", base:"ml", name:"Malayalam — മലയാളം"},
-  {code:"pa-IN", base:"pa", name:"Punjabi — ਪੰਜਾਬੀ"},
-  {code:"es-ES", base:"es", name:"Spanish — Español"},
-  {code:"fr-FR", base:"fr", name:"French — Français"},
-  {code:"de-DE", base:"de", name:"German — Deutsch"},
-  {code:"ja-JP", base:"ja", name:"Japanese — 日本語"},
-  {code:"ko-KR", base:"ko", name:"Korean — 한국어"},
-  {code:"ar-SA", base:"ar", name:"Arabic — العربية"},
-  {code:"ru-RU", base:"ru", name:"Russian — Русский"}
-];
-
-const fromSel = document.getElementById("fromLang");
-const toSel   = document.getElementById("toLang");
-const leftSel = document.getElementById("leftLang");
-const rightSel= document.getElementById("rightLang");
-
-const srcText = document.getElementById("srcText");
-const tgtText = document.getElementById("tgtText");
-const leftText= document.getElementById("leftText");
-const rightText= document.getElementById("rightText");
-
-const micBtn  = document.getElementById("micBtn");
-const statusEl= document.getElementById("status");
-const pulseWrap = document.getElementById("pulseWrap");
-const srcPanel= document.getElementById("srcPanel");
-const warnBox = document.getElementById("warnBox");
-
-/* Conv elements */
-const leftMicBtn = document.getElementById("leftMicBtn");
-const rightMicBtn = document.getElementById("rightMicBtn");
-const holdBtn   = document.getElementById("holdBtn");
-const leftPanel = document.getElementById("leftPanel");
-const rightPanel= document.getElementById("rightPanel");
-const leftLabelEl = document.getElementById("leftLabel");
-const rightLabelEl= document.getElementById("rightLabel");
-
-let window._micIntent = false;
-let window._holdMode = false;
-let leftListening = false, rightListening = false;
-let leftFinal="", leftInterim="";
-let rightFinal="", rightInterim="";
-let leftFinalTimer=null, rightFinalTimer=null;
-let leftInterimTimer=null, rightInterimTimer=null;
-let lastSpeechLeft=0, lastSpeechRight=0;
-let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
-
-/* ---------- Language setup ---------- */
-const LANGS = [
-  {code:"hi-IN", base:"hi", name:"Hindi — हिंदी"},
-  {code:"en-IN", base:"en", name:"English (India)"},
-  {code:"en-US", base:"en", name:"English (US)"},
-  {code:"mr-IN", base:"mr", name:"Marathi — मराठी"},
-  {code:"bn-IN", base:"bn", name:"Bengali — বাংলা"},
-  {code:"ta-IN", base:"ta", name:"Tamil — தமிழ்"},
-  {code:"te-IN", base:"te", name:"Telugu — తెలుగు"},
-  {code:"ur-IN", base:"ur", name:"Urdu — اردو"},
-  {code:"gu-IN", base:"gu", name:"Gujarati — ગુજરાતી"},
-  {code:"kn-IN", base:"kn", name:"Kannada — ಕನ್ನಡ"},
-  {code:"ml-IN", base:"ml", name:"Malayalam — മലയാളം"},
-  {code:"pa-IN", base:"pa", name:"Punjabi — ਪੰਜਾਬੀ"},
-  {code:"es-ES", base:"es", name:"Spanish — Español"},
-  {code:"fr-FR", base:"fr", name:"French — Français"},
-  {code:"de-DE", base:"de", name:"German — Deutsch"},
-  {code:"ja-JP", base:"ja", name:"Japanese — 日本語"},
-  {code:"ko-KR", base:"ko", name:"Korean — 한국어"},
-  {code:"ar-SA", base:"ar", name:"Arabic — العربية"},
-  {code:"ru-RU", base:"ru", name:"Russian — Русский"}
-];
-
-const fromSel = document.getElementById("fromLang");
-const toSel   = document.getElementById("toLang");
-const leftSel = document.getElementById("leftLang");
-const rightSel= document.getElementById("rightLang");
-
-const srcText = document.getElementById("srcText");
-const tgtText = document.getElementById("tgtText");
-const leftText= document.getElementById("leftText");
-const rightText= document.getElementById("rightText");
-
-const micBtn  = document.getElementById("micBtn");
-const statusEl= document.getElementById("status");
-const pulseWrap = document.getElementById("pulseWrap");
-const srcPanel= document.getElementById("srcPanel");
-const warnBox = document.getElementById("warnBox");
-
-/* Conv elements */
-const leftMicBtn = document.getElementById("leftMicBtn");
-const rightMicBtn = document.getElementById("rightMicBtn");
-const holdBtn   = document.getElementById("holdBtn");
-const leftPanel = document.getElementById("leftPanel");
-const rightPanel= document.getElementById("rightPanel");
-const leftLabelEl = document.getElementById("leftLabel");
-const rightLabelEl= document.getElementById("rightLabel");
-
-let window._micIntent = false;
-let window._holdMode = false;
-let leftListening = false, rightListening = false;
-let leftFinal="", leftInterim="";
-let rightFinal="", rightInterim="";
-let leftFinalTimer=null, rightFinalTimer=null;
-let leftInterimTimer=null, rightInterimTimer=null;
-let lastSpeechLeft=0, lastSpeechRight=0;
-let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
-
-/* ---------- Language setup ---------- */
-const LANGS = [
-  {code:"hi-IN", base:"hi", name:"Hindi — हिंदी"},
-  {code:"en-IN", base:"en", name:"English (India)"},
-  {code:"en-US", base:"en", name:"English (US)"},
-  {code:"mr-IN", base:"mr", name:"Marathi — मराठी"},
-  {code:"bn-IN", base:"bn", name:"Bengali — বাংলা"},
-  {code:"ta-IN", base:"ta", name:"Tamil — தமிழ்"},
-  {code:"te-IN", base:"te", name:"Telugu — తెలుగు"},
-  {code:"ur-IN", base:"ur", name:"Urdu — اردو"},
-  {code:"gu-IN", base:"gu", name:"Gujarati — ગુજરાતી"},
-  {code:"kn-IN", base:"kn", name:"Kannada — ಕನ್ನಡ"},
-  {code:"ml-IN", base:"ml", name:"Malayalam — മലയാളം"},
-  {code:"pa-IN", base:"pa", name:"Punjabi — ਪੰਜਾਬੀ"},
-  {code:"es-ES", base:"es", name:"Spanish — Español"},
-  {code:"fr-FR", base:"fr", name:"French — Français"},
-  {code:"de-DE", base:"de", name:"German — Deutsch"},
-  {code:"ja-JP", base:"ja", name:"Japanese — 日本語"},
-  {code:"ko-KR", base:"ko", name:"Korean — 한국어"},
-  {code:"ar-SA", base:"ar", name:"Arabic — العربية"},
-  {code:"ru-RU", base:"ru", name:"Russian — Русский"}
-];
-
-const fromSel = document.getElementById("fromLang");
-const toSel   = document.getElementById("toLang");
-const leftSel = document.getElementById("leftLang");
-const rightSel= document.getElementById("rightLang");
-
-const srcText = document.getElementById("srcText");
-const tgtText = document.getElementById("tgtText");
-const leftText= document.getElementById("leftText");
-const rightText= document.getElementById("rightText");
-
-const micBtn  = document.getElementById("micBtn");
-const statusEl= document.getElementById("status");
-const pulseWrap = document.getElementById("pulseWrap");
-const srcPanel= document.getElementById("srcPanel");
-const warnBox = document.getElementById("warnBox");
-
-/* Conv elements */
-const leftMicBtn = document.getElementById("leftMicBtn");
-const rightMicBtn = document.getElementById("rightMicBtn");
-const holdBtn   = document.getElementById("holdBtn");
-const leftPanel = document.getElementById("leftPanel");
-const rightPanel= document.getElementById("rightPanel");
-const leftLabelEl = document.getElementById("leftLabel");
-const rightLabelEl= document.getElementById("rightLabel");
-
-let window._micIntent = false;
-let window._holdMode = false;
-let leftListening = false, rightListening = false;
-let leftFinal="", leftInterim="";
-let rightFinal="", rightInterim="";
-let leftFinalTimer=null, rightFinalTimer=null;
-let leftInterimTimer=null, rightInterimTimer=null;
-let lastSpeechLeft=0, lastSpeechRight=0;
-let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
-
-/* ---------- Language setup ---------- */
-const LANGS = [
-  {code:"hi-IN", base:"hi", name:"Hindi — हिंदी"},
-  {code:"en-IN", base:"en", name:"English (India)"},
-  {code:"en-US", base:"en", name:"English (US)"},
-  {code:"mr-IN", base:"mr", name:"Marathi — मराठी"},
-  {code:"bn-IN", base:"bn", name:"Bengali — বাংলা"},
-  {code:"ta-IN", base:"ta", name:"Tamil — தமிழ்"},
-  {code:"te-IN", base:"te", name:"Telugu — తెలుగు"},
-  {code:"ur-IN", base:"ur", name:"Urdu — اردو"},
-  {code:"gu-IN", base:"gu", name:"Gujarati — ગુજરાતી"},
-  {code:"kn-IN", base:"kn", name:"Kannada — ಕನ್ನಡ"},
-  {code:"ml-IN", base:"ml", name:"Malayalam — മലയാളം"},
-  {code:"pa-IN", base:"pa", name:"Punjabi — ਪੰਜਾਬੀ"},
-  {code:"es-ES", base:"es", name:"Spanish — Español"},
-  {code:"fr-FR", base:"fr", name:"French — Français"},
-  {code:"de-DE", base:"de", name:"German — Deutsch"},
-  {code:"ja-JP", base:"ja", name:"Japanese — 日本語"},
-  {code:"ko-KR", base:"ko", name:"Korean — 한국어"},
-  {code:"ar-SA", base:"ar", name:"Arabic — العربية"},
-  {code:"ru-RU", base:"ru", name:"Russian — Русский"}
-];
-
-const fromSel = document.getElementById("fromLang");
-const toSel   = document.getElementById("toLang");
-const leftSel = document.getElementById("leftLang");
-const rightSel= document.getElementById("rightLang");
-
-const srcText = document.getElementById("srcText");
-const tgtText = document.getElementById("tgtText");
-const leftText= document.getElementById("leftText");
-const rightText= document.getElementById("rightText");
-
-const micBtn  = document.getElementById("micBtn");
-const statusEl= document.getElementById("status");
-const pulseWrap = document.getElementById("pulseWrap");
-const srcPanel= document.getElementById("srcPanel");
-const warnBox = document.getElementById("warnBox");
-
-/* Conv elements */
-const leftMicBtn = document.getElementById("leftMicBtn");
-const rightMicBtn = document.getElementById("rightMicBtn");
-const holdBtn   = document.getElementById("holdBtn");
-const leftPanel = document.getElementById("leftPanel");
-const rightPanel= document.getElementById("rightPanel");
-const leftLabelEl = document.getElementById("leftLabel");
-const rightLabelEl= document.getElementById("rightLabel");
-
-let window._micIntent = false;
-let window._holdMode = false;
-let leftListening = false, rightListening = false;
-let leftFinal="", leftInterim="";
-let rightFinal="", rightInterim="";
-let leftFinalTimer=null, rightFinalTimer=null;
-let leftInterimTimer=null, rightInterimTimer=null;
-let lastSpeechLeft=0, lastSpeechRight=0;
-let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
-
-/* ---------- Language setup ---------- */
-const LANGS = [
-  {code:"hi-IN", base:"hi", name:"Hindi — हिंदी"},
-  {code:"en-IN", base:"en", name:"English (India)"},
-  {code:"en-US", base:"en", name:"English (US)"},
-  {code:"mr-IN", base:"mr", name:"Marathi — मराठी"},
-  {code:"bn-IN", base:"bn", name:"Bengali — বাংলা"},
-  {code:"ta-IN", base:"ta", name:"Tamil — தமிழ்"},
-  {code:"te-IN", base:"te", name:"Telugu — తెలుగు"},
-  {code:"ur-IN", base:"ur", name:"Urdu — اردو"},
-  {code:"gu-IN", base:"gu", name:"Gujarati — ગુજરાતી"},
-  {code:"kn-IN", base:"kn", name:"Kannada — ಕನ್ನಡ"},
-  {code:"ml-IN", base:"ml", name:"Malayalam — മലയാളം"},
-  {code:"pa-IN", base:"pa", name:"Punjabi — ਪੰਜਾਬੀ"},
-  {code:"es-ES", base:"es", name:"Spanish — Español"},
-  {code:"fr-FR", base:"fr", name:"French — Français"},
-  {code:"de-DE", base:"de", name:"German — Deutsch"},
-  {code:"ja-JP", base:"ja", name:"Japanese — 日本語"},
-  {code:"ko-KR", base:"ko", name:"Korean — 한국어"},
-  {code:"ar-SA", base:"ar", name:"Arabic — العربية"},
-  {code:"ru-RU", base:"ru", name:"Russian — Русский"}
-];
-
-const fromSel = document.getElementById("fromLang");
-const toSel   = document.getElementById("toLang");
-const leftSel = document.getElementById("leftLang");
-const rightSel= document.getElementById("rightLang");
-
-const srcText = document.getElementById("srcText");
-const tgtText = document.getElementById("tgtText");
-const leftText= document.getElementById("leftText");
-const rightText= document.getElementById("rightText");
-
-const micBtn  = document.getElementById("micBtn");
-const statusEl= document.getElementById("status");
-const pulseWrap = document.getElementById("pulseWrap");
-const srcPanel= document.getElementById("srcPanel");
-const warnBox = document.getElementById("warnBox");
-
-/* Conv elements */
-const leftMicBtn = document.getElementById("leftMicBtn");
-const rightMicBtn = document.getElementById("rightMicBtn");
-const holdBtn   = document.getElementById("holdBtn");
-const leftPanel = document.getElementById("leftPanel");
-const rightPanel= document.getElementById("rightPanel");
-const leftLabelEl = document.getElementById("leftLabel");
-const rightLabelEl= document.getElementById("rightLabel");
-
-let window._micIntent = false;
-let window._holdMode = false;
-let leftListening = false, rightListening = false;
-let leftFinal="", leftInterim="";
-let rightFinal="", rightInterim="";
-let leftFinalTimer=null, rightFinalTimer=null;
-let leftInterimTimer=null, rightInterimTimer=null;
-let lastSpeechLeft=0, lastSpeechRight=0;
-let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
-
-/* ---------- Language setup ---------- */
-const LANGS = [
-  {code:"hi-IN", base:"hi", name:"Hindi — हिंदी"},
-  {code:"en-IN", base:"en", name:"English (India)"},
-  {code:"en-US", base:"en", name:"English (US)"},
-  {code:"mr-IN", base:"mr", name:"Marathi — मराठी"},
-  {code:"bn-IN", base:"bn", name:"Bengali — বাংলা"},
-  {code:"ta-IN", base:"ta", name:"Tamil — தமிழ்"},
-  {code:"te-IN", base:"te", name:"Telugu — తెలుగు"},
-  {code:"ur-IN", base:"ur", name:"Urdu — اردو"},
-  {code:"gu-IN", base:"gu", name:"Gujarati — ગુજરાતી"},
-  {code:"kn-IN", base:"kn", name:"Kannada — ಕನ್ನಡ"},
-  {code:"ml-IN", base:"ml", name:"Malayalam — മലയാളം"},
-  {code:"pa-IN", base:"pa", name:"Punjabi — ਪੰਜਾਬੀ"},
-  {code:"es-ES", base:"es", name:"Spanish — Español"},
-  {code:"fr-FR", base:"fr", name:"French — Français"},
-  {code:"de-DE", base:"de", name:"German — Deutsch"},
-  {code:"ja-JP", base:"ja", name:"Japanese — 日本語"},
-  {code:"ko-KR", base:"ko", name:"Korean — 한국어"},
-  {code:"ar-SA", base:"ar", name:"Arabic — العربية"},
-  {code:"ru-RU", base:"ru", name:"Russian — Русский"}
-];
-
-const fromSel = document.getElementById("fromLang");
-const toSel   = document.getElementById("toLang");
-const leftSel = document.getElementById("leftLang");
-const rightSel= document.getElementById("rightLang");
-
-const srcText = document.getElementById("srcText");
-const tgtText = document.getElementById("tgtText");
-const leftText= document.getElementById("leftText");
-const rightText= document.getElementById("rightText");
-
-const micBtn  = document.getElementById("micBtn");
-const statusEl= document.getElementById("status");
-const pulseWrap = document.getElementById("pulseWrap");
-const srcPanel= document.getElementById("srcPanel");
-const warnBox = document.getElementById("warnBox");
-
-/* Conv elements */
-const leftMicBtn = document.getElementById("leftMicBtn");
-const rightMicBtn = document.getElementById("rightMicBtn");
-const holdBtn   = document.getElementById("holdBtn");
-const leftPanel = document.getElementById("leftPanel");
-const rightPanel= document.getElementById("rightPanel");
-const leftLabelEl = document.getElementById("leftLabel");
-const rightLabelEl= document.getElementById("rightLabel");
-
-let window._micIntent = false;
-let window._holdMode = false;
-let leftListening = false, rightListening = false;
-let leftFinal="", leftInterim="";
-let rightFinal="", rightInterim="";
-let leftFinalTimer=null, rightFinalTimer=null;
-let leftInterimTimer=null, rightInterimTimer=null;
-let lastSpeechLeft=0, lastSpeechRight=0;
-let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
-
-/* ---------- Language setup ---------- */
-const LANGS = [
-  {code:"hi-IN", base:"hi", name:"Hindi — हिंदी"},
-  {code:"en-IN", base:"en", name:"English (India)"},
-  {code:"en-US", base:"en", name:"English (US)"},
-  {code:"mr-IN", base:"mr", name:"Marathi — मराठी"},
-  {code:"bn-IN", base:"bn", name:"Bengali — বাংলা"},
-  {code:"ta-IN", base:"ta", name:"Tamil — தமிழ்"},
-  {code:"te-IN", base:"te", name:"Telugu — తెలుగు"},
-  {code:"ur-IN", base:"ur", name:"Urdu — اردو"},
-  {code:"gu-IN", base:"gu", name:"Gujarati — ગુજરાતી"},
-  {code:"kn-IN", base:"kn", name:"Kannada — ಕನ್ನಡ"},
-  {code:"ml-IN", base:"ml", name:"Malayalam — മലയാളം"},
-  {code:"pa-IN", base:"pa", name:"Punjabi — ਪੰਜਾਬੀ"},
-  {code:"es-ES", base:"es", name:"Spanish — Español"},
-  {code:"fr-FR", base:"fr", name:"French — Français"},
-  {code:"de-DE", base:"de", name:"German — Deutsch"},
-  {code:"ja-JP", base:"ja", name:"Japanese — 日本語"},
-  {code:"ko-KR", base:"ko", name:"Korean — 한국어"},
-  {code:"ar-SA", base:"ar", name:"Arabic — العربية"},
-  {code:"ru-RU", base:"ru", name:"Russian — Русский"}
-];
-
-const fromSel = document.getElementById("fromLang");
-const toSel   = document.getElementById("toLang");
-const leftSel = document.getElementById("leftLang");
-const rightSel= document.getElementById("rightLang");
-
-const srcText = document.getElementById("srcText");
-const tgtText = document.getElementById("tgtText");
-const leftText= document.getElementById("leftText");
-const rightText= document.getElementById("rightText");
-
-const micBtn  = document.getElementById("micBtn");
-const statusEl= document.getElementById("status");
-const pulseWrap = document.getElementById("pulseWrap");
-const srcPanel= document.getElementById("srcPanel");
-const warnBox = document.getElementById("warnBox");
-
-/* Conv elements */
-const leftMicBtn = document.getElementById("leftMicBtn");
-const rightMicBtn = document.getElementById("rightMicBtn");
-const holdBtn   = document.getElementById("holdBtn");
-const leftPanel = document.getElementById("leftPanel");
-const rightPanel= document.getElementById("rightPanel");
-const leftLabelEl = document.getElementById("leftLabel");
-const rightLabelEl= document.getElementById("rightLabel");
-
-let window._micIntent = false;
-let window._holdMode = false;
-let leftListening = false, rightListening = false;
-let leftFinal="", leftInterim="";
-let rightFinal="", rightInterim="";
-let leftFinalTimer=null, rightFinalTimer=null;
-let leftInterimTimer=null, rightInterimTimer=null;
-let lastSpeechLeft=0, lastSpeechRight=0;
-let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
-
-/* ---------- Language setup ---------- */
-const LANGS = [
-  {code:"hi-IN", base:"hi", name:"Hindi — हिंदी"},
-  {code:"en-IN", base:"en", name:"English (India)"},
-  {code:"en-US", base:"en", name:"English (US)"},
-  {code:"mr-IN", base:"mr", name:"Marathi — मराठी"},
-  {code:"bn-IN", base:"bn", name:"Bengali — বাংলা"},
-  {code:"ta-IN", base:"ta", name:"Tamil — தமிழ்"},
-  {code:"te-IN", base:"te", name:"Telugu — తెలుగు"},
-  {code:"ur-IN", base:"ur", name:"Urdu — اردو"},
-  {code:"gu-IN", base:"gu", name:"Gujarati — ગુજરાતી"},
-  {code:"kn-IN", base:"kn", name:"Kannada — ಕನ್ನಡ"},
-  {code:"ml-IN", base:"ml", name:"Malayalam — മലയാളം"},
-  {code:"pa-IN", base:"pa", name:"Punjabi — ਪੰਜਾਬੀ"},
-  {code:"es-ES", base:"es", name:"Spanish — Español"},
-  {code:"fr-FR", base:"fr", name:"French — Français"},
-  {code:"de-DE", base:"de", name:"German — Deutsch"},
-  {code:"ja-JP", base:"ja", name:"Japanese — 日本語"},
-  {code:"ko-KR", base:"ko", name:"Korean — 한국어"},
-  {code:"ar-SA", base:"ar", name:"Arabic — العربية"},
-  {code:"ru-RU", base:"ru", name:"Russian — Русский"}
-];
-
-const fromSel = document.getElementById("fromLang");
-const toSel   = document.getElementById("toLang");
-const leftSel = document.getElementById("leftLang");
-const rightSel= document.getElementById("rightLang");
-
-const srcText = document.getElementById("srcText");
-const tgtText = document.getElementById("tgtText");
-const leftText= document.getElementById("leftText");
-const rightText= document.getElementById("rightText");
-
-const micBtn  = document.getElementById("micBtn");
-const statusEl= document.getElementById("status");
-const pulseWrap = document.getElementById("pulseWrap");
-const srcPanel= document.getElementById("srcPanel");
-const warnBox = document.getElementById("warnBox");
-
-/* Conv elements */
-const leftMicBtn = document.getElementById("leftMicBtn");
-const rightMicBtn = document.getElementById("rightMicBtn");
-const holdBtn   = document.getElementById("holdBtn");
-const leftPanel = document.getElementById("leftPanel");
-const rightPanel= document.getElementById("rightPanel");
-const leftLabelEl = document.getElementById("leftLabel");
-const rightLabelEl= document.getElementById("rightLabel");
-
-let window._micIntent = false;
-let window._holdMode = false;
-let leftListening = false, rightListening = false;
-let leftFinal="", leftInterim="";
-let rightFinal="", rightInterim="";
-let leftFinalTimer=null, rightFinalTimer=null;
-let leftInterimTimer=null, rightInterimTimer=null;
-let lastSpeechLeft=0, lastSpeechRight=0;
-let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
-
-/* ---------- Language setup ---------- */
-const LANGS = [
-  {code:"hi-IN", base:"hi", name:"Hindi — हिंदी"},
-  {code:"en-IN", base:"en", name:"English (India)"},
-  {code:"en-US", base:"en", name:"English (US)"},
-  {code:"mr-IN", base:"mr", name:"Marathi — मराठी"},
-  {code:"bn-IN", base:"bn", name:"Bengali — বাংলা"},
-  {code:"ta-IN", base:"ta", name:"Tamil — தமிழ்"},
-  {code:"te-IN", base:"te", name:"Telugu — తెలుగు"},
-  {code:"ur-IN", base:"ur", name:"Urdu — اردو"},
-  {code:"gu-IN", base:"gu", name:"Gujarati — ગુજરાતી"},
-  {code:"kn-IN", base:"kn", name:"Kannada — ಕನ್ನಡ"},
-  {code:"ml-IN", base:"ml", name:"Malayalam — മലയാളം"},
-  {code:"pa-IN", base:"pa", name:"Punjabi — ਪੰਜਾਬੀ"},
-  {code:"es-ES", base:"es", name:"Spanish — Español"},
-  {code:"fr-FR", base:"fr", name:"French — Français"},
-  {code:"de-DE", base:"de", name:"German — Deutsch"},
-  {code:"ja-JP", base:"ja", name:"Japanese — 日本語"},
-  {code:"ko-KR", base:"ko", name:"Korean — 한국어"},
-  {code:"ar-SA", base:"ar", name:"Arabic — العربية"},
-  {code:"ru-RU", base:"ru", name:"Russian — Русский"}
-];
-
-const fromSel = document.getElementById("fromLang");
-const toSel   = document.getElementById("toLang");
-const leftSel = document.getElementById("leftLang");
-const rightSel= document.getElementById("rightLang");
-
-const srcText = document.getElementById("srcText");
-const tgtText = document.getElementById("tgtText");
-const leftText= document.getElementById("leftText");
-const rightText= document.getElementById("rightText");
-
-const micBtn  = document.getElementById("micBtn");
-const statusEl= document.getElementById("status");
-const pulseWrap = document.getElementById("pulseWrap");
-const srcPanel= document.getElementById("srcPanel");
-const warnBox = document.getElementById("warnBox");
-
-/* Conv elements */
-const leftMicBtn = document.getElementById("leftMicBtn");
-const rightMicBtn = document.getElementById("rightMicBtn");
-const holdBtn   = document.getElementById("holdBtn");
-const leftPanel = document.getElementById("leftPanel");
-const rightPanel= document.getElementById("rightPanel");
-const leftLabelEl = document.getElementById("leftLabel");
-const rightLabelEl= document.getElementById("rightLabel");
-
-let window._micIntent = false;
-let window._holdMode = false;
-let leftListening = false, rightListening = false;
-let leftFinal="", leftInterim="";
-let rightFinal="", rightInterim="";
-let leftFinalTimer=null, rightFinalTimer=null;
-let leftInterimTimer=null, rightInterimTimer=null;
-let lastSpeechLeft=0, lastSpeechRight=0;
-let leftSpeechDetected=false, rightSpeechDetected=false;
-let leftFinalTranscript="", leftInterimText="", rightFinalTranscript="", rightInterimText="";
-
-/* ---------- Language setup
+const rightMicBtn = document.getElement:; /* truncated */
