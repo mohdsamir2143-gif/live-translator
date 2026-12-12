@@ -2,258 +2,726 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Live Translator & Practice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI Live Voice Call Translator</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: linear-gradient(135deg,#4f46e5,#06b6d4); min-height:100vh; color:#0f172a; padding:20px; }
-  .wrap{max-width:800px;margin:0 auto;}
-  header{text-align:center;color:#fff;padding:16px 0 20px;}
-  header h1{font-size:clamp(24px,5vw,34px);}
-  header p{opacity:.9;font-size:14px;margin-top:4px;}
-  .card{background:#fff;border-radius:20px;padding:20px;box-shadow:0 15px 35px rgba(0,0,0,0.2);}
-  .tabs{display:flex;gap:8px;justify-content:center;margin-bottom:20px;flex-wrap:wrap;}
-  .tab-btn{border:none;background:#f1f5f9;color:#475569;padding:10px 18px;border-radius:999px;font-weight:700;font-size:13px;cursor:pointer;}
-  .tab-btn.active{background:#4f46e5;color:#fff;box-shadow:0 4px 12px rgba(79,70,229,0.3);}
-  .lang-row{display:flex;gap:10px;justify-content:center;margin-bottom:15px;flex-wrap:wrap;}
-  label{font-size:11px;font-weight:800;text-transform:uppercase;color:#64748b;display:block;margin-bottom:5px;}
-  select{width:140px;padding:10px;font-size:15px;border-radius:10px;border:2px solid #e2e8f0;background:#f8fafc;outline:none;}
-  .mic-section{text-align:center;margin:20px 0;}
-  .big-mic{width:80px;height:80px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(145deg,#4f46e5,#06b6d4);color:#fff;font-size:34px;box-shadow:0 10px 25px rgba(79,70,229,0.4);transition:.2s;}
-  .big-mic.on{background:linear-gradient(145deg,#ef4444,#dc2626);animation:pulse 1.2s infinite;}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,0.6);}70%{box-shadow:0 0 0 20px rgba(239,68,68,0);}}
-  .status-text{margin-top:8px;font-weight:700;font-size:14px;color:#64748b;}
-  .status-text.on{color:#dc2626;}
-  textarea{width:100%;border:none;outline:none;resize:vertical;min-height:120px;font-size:17px;background:#f8fafc;font-family:inherit;border-radius:8px;padding:10px;}
-  .actions{display:flex;gap:8px;justify-content:center;margin-top:15px;}
-  .btn{border:none;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;}
-  .btn-dark{background:#0f172a;color:#fff;}
-  .btn-light{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;}
-  .practice-card{background:#f8fafc;border:2px dashed #cbd5e1;border-radius:16px;padding:20px;text-align:center;}
-  .level-select{margin-bottom:15px;}
-  .sentence-eng{font-size:20px;font-weight:800;color:#1e293b;margin:10px 0 5px;}
-  .sentence-hin{font-size:16px;color:#64748b;margin-bottom:20px;}
-  .score-badge{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:800;font-size:14px;margin-top:10px;}
-  .score-good{background:#dcfce7;color:#15803d;}
-  .score-bad{background:#fee2e2;color:#b91c1c;}
-  .note{color:#fff;text-align:center;font-size:12px;margin-top:15px;opacity:.9;}
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg-dark: #070d19;
+    --card-dark: #0f172a;
+    --accent-blue: #38bdf8;
+    --accent-indigo: #6366f1;
+    --accent-red: #ef4444;
+    --text-white: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #020617;
+    color: var(--text-white);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+  }
+
+  /* Phone Frame */
+  .phone-frame {
+    width: 100%;
+    max-width: 410px;
+    height: 840px;
+    max-height: 96vh;
+    background: var(--bg-dark);
+    border-radius: 46px;
+    border: 4px solid #334155;
+    box-shadow: 0 25px 60px -15px rgba(0,0,0,0.8), 0 0 40px rgba(56,189,248,0.15);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top Status Bar (Dynamic Island/Camera hata diya) */
+  .status-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 14px 28px 6px;
+    height: 44px;
+    z-index: 10;
+  }
+
+  /* Top Bar: Language Selector & Right Round Button */
+  .top-call-header {
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 10;
+  }
+  .lang-pill-container {
+    flex: 1;
+    background: rgba(30, 41, 59, 0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lang-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .flag-icon { font-size: 18px; }
+  select.lang-select {
+    background: transparent;
+    color: #fff;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    max-width: 82px;
+  }
+  select.lang-select option { background: #0f172a; color: #fff; }
+
+  /* Voice Character Select (4-5 voices) */
+  select.voice-select {
+    background: rgba(30,41,59,0.9);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    font-size: 13px;
+    padding: 4px 10px;
+    cursor: pointer;
+    margin-left: 6px;
+  }
+
+  .swap-icon-btn {
+    background: none; border: none; color: var(--accent-blue);
+    font-size: 18px; cursor: pointer; padding: 2px 6px;
+    transition: transform 0.2s;
+  }
+  .swap-icon-btn:active { transform: scale(0.9) rotate(180deg); }
+
+  /* Right Round Feature Button */
+  .round-menu-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    border: 2px solid rgba(255,255,255,0.4);
+    color: white; font-size: 18px; font-weight: bold;
+    display: flex; justify-content: center; align-items: center;
+    cursor: pointer; box-shadow: 0 4px 15px rgba(14,165,233,0.4);
+    flex-shrink: 0;
+  }
+  .round-menu-btn:active { transform: scale(0.92); }
+
+  /* Caller Info */
+  .caller-section { text-align: center; padding: 10px 0 6px; }
+  .caller-name { font-size: 21px; font-weight: 700; color: #f1f5f9; letter-spacing: -0.3px; }
+  .call-timer { font-size: 13px; color: var(--accent-blue); font-weight: 600; margin-top: 3px; }
+
+  /* Live Chat Area */
+  .live-chat-area {
+    flex: 1; overflow-y: auto; padding: 14px 18px;
+    display: flex; flex-direction: column; gap: 12px;
+    scroll-behavior: smooth;
+  }
+  .live-chat-area::-webkit-scrollbar { display: none; }
+
+  .call-bubble {
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px; padding: 12px 16px;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .bubble-orig { font-size: 17px; font-weight: 600; color: #f8fafc; line-height: 1.4; }
+  .bubble-trans-box { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.12); }
+  .bubble-trans-label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--accent-blue); text-transform: uppercase; margin-bottom: 3px; }
+  .bubble-trans-text { font-size: 16px; font-weight: 600; color: #38bdf8; line-height: 1.4; }
+
+  /* Floating Waveform Badge */
+  .wave-floating-badge {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1.5px solid rgba(56, 189, 248, 0.5);
+    backdrop-filter: blur(16px);
+    border-radius: 22px;
+    padding: 12px 20px;
+    margin: 8px 18px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .wave-bars { display: flex; align-items: center; gap: 4px; height: 24px; }
+  .wave-bar { width: 3.5px; background: var(--accent-blue); border-radius: 2px; height: 6px; transition: height 0.1s ease; }
+  .wave-bars.active .wave-bar { animation: waveAnim 0.8s infinite ease-in-out alternate; }
+  .wave-bars.active .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+  .wave-bars.active .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+  .wave-bars.active .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+  .wave-bars.active .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+  .wave-bars.active .wave-bar:nth-child(6) { animation-delay: 0.25s; }
+  .wave-bars.active .wave-bar:nth-child(7) { animation-delay: 0.15s; }
+  @keyframes waveAnim { 0% { height: 6px; } 100% { height: 24px; } }
+  .wave-text { font-size: 13px; font-weight: 700; color: #e2e8f0; letter-spacing: -0.2px; }
+
+  /* Bottom Controls */
+  .call-controls-bar {
+    padding: 16px 28px 24px;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 16px;
+    background: linear-gradient(to top, rgba(7, 13, 25, 0.95), transparent);
+  }
+  .call-sub-controls { display: flex; justify-content: space-around; width: 100%; max-width: 260px; }
+  .sub-btn-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .sub-control-btn {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: rgba(30, 41, 59, 0.8);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff; font-size: 20px;
+    display: flex; justify-content: center; align-items: center;
+    cursor: pointer; transition: 0.2s;
+  }
+  .sub-control-btn.active { background: #fff; color: #0f172a; }
+  .sub-btn-label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+  .call-end-btn {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: #ef4444; border: none; color: white;
+    font-size: 28px; display: flex; justify-content: center; align-items: center;
+    cursor: pointer; box-shadow: 0 10px 25px rgba(239, 68, 68, 0.5);
+    transition: transform 0.2s, background 0.2s;
+  }
+  .call-end-btn:active { transform: scale(0.92); }
+  .call-end-btn.call-start-mode {
+    background: #22c55e;
+    box-shadow: 0 10px 25px rgba(34, 197, 94, 0.5);
+  }
+
+  /* Modal Overlay */
+  .modal-overlay {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(2, 6, 23, 0.85);
+    backdrop-filter: blur(14px); z-index: 100;
+    display: none; flex-direction: column;
+    padding: 24px 18px; animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-overlay.open { display: flex; }
+
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 16px;
+  }
+  .modal-title { font-size: 18px; font-weight: 800; color: #fff; }
+  .modal-close-btn {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255,255,255,0.15); border: none; color: #fff; font-size: 16px; cursor: pointer;
+  }
+
+  /* Feature Chooser */
+  .feature-chooser { display: flex; flex-direction: column; gap: 14px; margin-top: 10px; }
+  .feature-card-btn {
+    background: linear-gradient(135deg, rgba(30,41,59,0.9), rgba(15,23,42,0.95));
+    border: 1px solid rgba(56,189,248,0.3); border-radius: 20px;
+    padding: 18px; display: flex; align-items: center; gap: 14px;
+    cursor: pointer; color: #fff; transition: 0.2s;
+  }
+  .feature-card-btn:active { transform: scale(0.98); }
+  .feature-icon-box { width: 50px; height: 50px; border-radius: 14px; background: linear-gradient(135deg, #0ea5e9, #6366f1); display: flex; justify-content: center; align-items: center; font-size: 24px; flex-shrink: 0; }
+  .feature-card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .feature-card-desc { font-size: 12px; color: var(--text-muted); line-height: 1.3; }
+
+  /* Feature 1: SMS (Google Translate Style) */
+  .sms-container { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+  .sms-lang-bar {
+    display: flex; gap: 10px; justify-content: center;
+    margin: 12px 18px;
+  }
+  .sms-lang-box {
+    background: rgba(30,41,59,0.8); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 999px; padding: 6px 12px; flex: 1;
+    text-align: center;
+  }
+  .sms-lang-box select {
+    background: transparent; color: #fff; border: none; outline: none;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .sms-swap { width: 34px; height: 34px; border-radius: 50%; background: #6366f1; border: none; color: #fff; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .sms-area {
+    display: flex; flex-direction: column; gap: 8px; padding: 0 18px; flex: 1; overflow: hidden;
+  }
+  .sms-panel {
+    background: rgba(30,41,59,0.7); border-radius: 16px; padding: 12px; flex: 1; min-height: 110px;
+    overflow-y: auto;
+  }
+  .sms-input-row {
+    display: flex; gap: 8px; padding: 10px 18px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .sms-text-field { flex: 1; background: rgba(30,41,59,0.9); border: 1px solid rgba(255,255,255,0.15); border-radius: 999px; padding: 10px 16px; color: #fff; font-size: 14px; outline: none; }
+  .sms-action-icon-btn {
+    width: 42px; height: 42px; border-radius: 50%; border: none;
+    background: #0ea5e9; color: #fff; font-size: 18px; cursor: pointer;
+  }
+
+  /* Feature 2: AI English Tutor */
+  .tutor-container { display: flex; flex-direction: column; flex: 1; text-align: center; gap: 12px; overflow-y: auto; }
+  .level-pills { display: flex; justify-content: center; gap: 8px; margin-bottom: 6px; }
+  .lvl-pill { padding: 6px 12px; background: rgba(30,41,59,0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 999px; font-size: 11px; font-weight: 700; color: #94a3b8; cursor: pointer; }
+  .lvl-pill.active { background: #6366f1; color: #fff; border-color: #818cf8; }
+  .tutor-card { background: rgba(30,41,59,0.7); border: 1.5px dashed rgba(99,102,241,0.5); border-radius: 18px; padding: 18px; }
+  .tutor-eng-sentence { font-size: 19px; font-weight: 800; color: #fff; margin: 8px 0; }
+  .tutor-hin-sentence { font-size: 14px; color: #94a3b8; }
+  .tutor-mic-btn { width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #0ea5e9); border: none; color: #fff; font-size: 28px; margin: 10px auto; cursor: pointer; box-shadow: 0 8px 20px rgba(99,102,241,0.4); }
+  .tutor-mic-btn.active { background: #ef4444; animation: pulse 1.2s infinite; }
+  .accuracy-pill { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; margin-top: 8px; }
+  .acc-good { background: rgba(34,197,94,0.2); color: #4ade80; border: 1px solid #22c55e; }
+  .acc-low { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid #ef4444; }
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-<h1>Ultimate Live Translator</h1>
-<p>Voice-to-Voice · Two-Way Conversation · English Practice</p>
-</header>
 
-<div class="card">
-<div class="tabs">
-<button class="tab-btn active" onclick="switchMode('direct')">🔀 Voice-to-Voice</button>
-<button class="tab-btn" onclick="switchMode('twoway')">🤝 Two-Way Conversation</button>
-<button class="tab-btn" onclick="switchMode('practice')">🎓 English Practice</button>
-</div>
+<div class="phone-frame">
+  <!-- Top Status Bar - Sirf Khaali / Light Area (Camera notch hata diya) -->
+  <div class="status-bar"></div>
 
-<!-- MODE 1: Direct Voice-to-Voice -->
-<div id="mode-direct">
-<div class="lang-row">
-<div style="flex:1;"><label>From</label><select id="m1From"></select></div>
-<div style="flex:1;"><label>To</label><select id="m1To"></select></div>
-</div>
-<textarea id="m1Src" placeholder="Mic ON karke bolo... ya type karo..."></textarea>
-<textarea id="m1Tgt" placeholder="Translation yahan dikhegi..." readonly></textarea>
-<div class="mic-section">
-<button class="big-mic" id="m1MicBtn" onclick="toggleMic('m1')">🎙️</button>
-<div class="status-text" id="m1Status">Mic OFF — Click to Start (jab tak band na karo tab tak chalte rahega)</div>
-</div>
-</div>
+  <!-- Top Bar: Language Selectors + Voice Select + Right Round Button -->
+  <div class="top-call-header">
+    <div class="lang-pill-container">
+      <div class="lang-box">
+        <span class="flag-icon" id="flagFrom">🇮🇳</span>
+        <select class="lang-select" id="callLangFrom" onchange="onLangChange()"></select>
+      </div>
+      <select class="voice-select" id="voiceSelect"></select>
+      <button class="swap-icon-btn" onclick="swapCallLangs()" title="Swap Language">⇄</button>
+      <div class="lang-box">
+        <span class="flag-icon" id="flagTo">🇷🇺</span>
+        <select class="lang-select" id="callLangTo" onchange="onLangChange()"></select>
+      </div>
+    </div>
+    <div class="round-menu-btn" onclick="openMenuModal()" title="Special Features">✨</div>
+  </div>
 
-<!-- MODE 2: Two-Way Conversation -->
-<div id="mode-twoway" style="display:none;">
-<div class="lang-row">
-<div style="flex:1;"><label>Person 1 (Left)</label><select id="m2Left"></select></div>
-<div style="flex:1;"><label>Person 2 (Right)</label><select id="m2Right"></select></div>
-</div>
-<textarea id="m2LeftText" placeholder="Person 1..." readonly></textarea>
-<textarea id="m2RightText" placeholder="Person 2..." readonly></textarea>
-<div class="mic-section" style="display:flex;justify-content:center;gap:30px;">
-<div style="flex:1;"><button class="big-mic" id="m2LeftMic" onclick="toggleMic2('left')">🎙️</button><div class="status-text" id="m2LeftStatus">Left Mic OFF</div></div>
-<div style="flex:1;"><button class="big-mic" id="m2RightMic" onclick="toggleMic2('right')">🎙️</button><div class="status-text" id="m2RightStatus">Right Mic OFF</div></div>
-</div>
-</div>
+  <!-- Caller Info -->
+  <div class="caller-section">
+    <div class="caller-name">AI Live Voice Translator</div>
+    <div class="call-timer" id="callTimerDisplay">00:00 · Live</div>
+  </div>
 
-<!-- MODE 3: English Practice -->
-<div id="mode-practice" style="display:none;">
-<div class="level-select">
-<label>Level</label><select id="practiceLevel" onchange="loadPracticeSentence()" style="max-width:250px;margin:0 auto;">
-<option value="basic">🌱 Basic</option><option value="inter">🌿 Intermediate</option><option value="adv">🌳 Advance</option></select>
-</div>
-<div class="practice-card">
-<div style="font-size:12px;font-weight:700;color:#4f46e5;text-transform:uppercase;">Is English vakya ko bolo:</div>
-<div class="sentence-eng" id="pracEng">Loading...</div>
-<div class="sentence-hin" id="pracHin">...</div>
-<div style="margin:15px 0;"><button class="btn btn-light" onclick="speakOriginal()">🔊 Original sunao</button></div>
-<div class="mic-section">
-<button class="big-mic" id="pracMicBtn" onclick="togglePracMic()">🎙️</button>
-<div class="status-text" id="pracStatus">Mic dabao aur bolo</div>
-</div>
-<div id="pracResult" style="margin-top:15px;display:none;">
-<div style="font-size:13px;color:#64748b;">Aapne bola: <b id="pracHeard" style="color:#0f172a;">-</b></div>
-<div id="pracBadge" class="score-badge score-good">Accuracy: 0%</div>
-</div>
-</div>
-<div style="text-align:center;margin-top:15px;"><button class="btn btn-dark" onclick="nextSentence()">Agla Vakya ➡️</button></div>
-</div>
+  <!-- Live Chat -->
+  <div class="live-chat-area" id="liveChatArea">
+    <div class="call-bubble">
+      <div class="bubble-orig">Namaste! Bolna shuru karein.</div>
+      <div class="bubble-trans-box">
+        <div class="bubble-trans-label">🌐 Live Translation</div>
+        <div class="bubble-trans-text">Здравствуйте! Начните говорить.</div>
+      </div>
+    </div>
+  </div>
 
-<div class="actions">
-<button class="btn btn-dark" onclick="speakResult()">🔊 Translation Suno</button>
-<button class="btn btn-light" onclick="clearText()">🧹 Clear</button>
-</div>
-</div>
+  <!-- Waveform Badge -->
+  <div class="wave-floating-badge" id="waveFloatingBadge">
+    <div class="wave-bars active" id="waveBarsContainer">
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+    </div>
+    <div class="wave-text" id="waveStatusText">Translating in Real-time Voice</div>
+  </div>
 
-<p class="note">💡 Chrome ya Edge kholein aur address bar se Microphone "Allow" karein. Mic tab tak band nahi hoga jab tak tum khud Off nahi karoge.</p>
+  <!-- Bottom Controls: Mute | Speaker | Red End Call -->
+  <div class="call-controls-bar">
+    <div class="call-sub-controls">
+      <div class="sub-btn-wrap">
+        <button class="sub-control-btn" id="muteBtn" onclick="toggleMute()">🎙️</button>
+        <span class="sub-btn-label" id="muteLabel">Mute</span>
+      </div>
+      <div class="sub-btn-wrap">
+        <button class="sub-control-btn active" id="speakerBtn" onclick="toggleSpeaker()">🔊</button>
+        <span class="sub-btn-label" id="speakerLabel">Speaker</span>
+      </div>
+    </div>
+    <button class="call-end-btn" id="mainCallBtn" onclick="toggleCallState()">📞</button>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="featuresModal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalHeaderTitle">Special Features</span>
+      <button class="modal-close-btn" onclick="closeMenuModal()">✕</button>
+    </div>
+    <div class="feature-chooser" id="menuChooserView">
+      <div class="feature-card-btn" onclick="openFeature('sms')">
+        <div class="feature-icon-box">💬</div>
+        <div><div class="feature-card-title">1. Voice SMS & Text SMS</div><div class="feature-card-desc">Google Translate jaisa instant text/voice translation.</div></div>
+      </div>
+      <div class="feature-card-btn" onclick="openFeature('tutor')">
+        <div class="feature-icon-box">🎓</div>
+        <div><div class="feature-card-title">2. Live AI English Tutor</div><div class="feature-card-desc">Low se High level English practice.</div></div>
+      </div>
+    </div>
+
+    <!-- Feature 1: SMS (Google Translate Style) -->
+    <div class="sms-container" id="smsFeatureView" style="display: none;">
+      <div class="sms-lang-bar">
+        <div class="sms-lang-box"><select id="smsLangFrom"></select></div>
+        <button class="sms-swap" onclick="swapSmsLangs()">⇄</button>
+        <div class="sms-lang-box"><select id="smsLangTo"></select></div>
+      </div>
+      <div class="sms-area">
+        <div class="sms-panel" id="smsPanel1" onclick="focusSmsInput()"></div>
+        <div class="sms-panel" id="smsPanel2" onclick="focusSmsInput()"></div>
+      </div>
+      <div class="sms-input-row">
+        <button class="sms-action-icon-btn" id="smsVoiceBtn" onclick="toggleSmsVoice()" title="Voice SMS">🎙️</button>
+        <input type="text" class="sms-text-field" id="smsTextInput" placeholder="Type message..." onkeypress="if(event.key==='Enter')sendSmsText()">
+        <button class="sms-action-icon-btn" onclick="sendSmsText()" style="background:#22c55e;">➤</button>
+      </div>
+    </div>
+
+    <!-- Feature 2: AI English Tutor -->
+    <div class="tutor-container" id="tutorFeatureView" style="display: none;">
+      <div class="level-pills">
+        <div class="lvl-pill active" onclick="setTutorLevel('basic', this)">🌱 Basic</div>
+        <div class="lvl-pill" onclick="setTutorLevel('inter', this)">🌿 Intermediate</div>
+        <div class="lvl-pill" onclick="setTutorLevel('adv', this)">🌳 Advance</div>
+      </div>
+      <div class="tutor-card">
+        <div class="tutor-eng-sentence" id="tutorEngSentence">Hello, how are you today?</div>
+        <div class="tutor-hin-sentence" id="tutorHinSentence">नमस्ते, आज आप कैसे हैं?</div>
+        <button class="tutor-mic-btn" id="tutorMicBtn" onclick="toggleTutorMic()">🎙️</button>
+        <div style="font-size:12px; color:var(--text-muted);" id="tutorStatus">Mic dabao aur bolo</div>
+        <div id="tutorFeedbackArea" style="margin-top:10px; display:none;">
+          <div style="font-size:13px; color:#cbd5e1;">Aapne bola: <b id="tutorHeardText">-</b></div>
+          <div id="tutorAccuracyBadge" class="accuracy-pill acc-good">Accuracy: 0%</div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center; gap:10px; margin-top:6px;">
+        <button class="sub-control-btn" onclick="speakTutorOriginal()">🔊</button>
+        <button class="sub-control-btn" onclick="nextTutorSentence()" style="width:auto; padding:0 18px; border-radius:999px; font-size:14px; font-weight:700;">Agla Vakya ➡️</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
+// --- Languages ---
 const LANGS = [
-  {code:"hi-IN", name:"Hindi — हिंदी"},{code:"en-IN", name:"English (India)"},{code:"en-US", name:"English (US)"},
-  {code:"ru-RU", name:"Russian — Русский"},{code:"es-ES", name:"Spanish — Español"},{code:"fr-FR", name:"French — Français"},
-  {code:"de-DE", name:"German — Deutsch"},{code:"ja-JP", name:"Japanese — 日本語"},{code:"ar-SA", name:"Arabic — العربية"}
+  {code: "hi-IN", name: "Hindi — हिंदी", flag: "🇮🇳"},
+  {code: "en-US", name: "English (US)", flag: "🇺🇸"},
+  {code: "ru-RU", name: "Russian — Русский", flag: "🇷🇺"},
+  {code: "es-ES", name: "Spanish — Español", flag: "🇪🇸"},
+  {code: "fr-FR", name: "French — Français", flag: "🇫🇷"},
+  {code: "de-DE", name: "German — Deutsch", flag: "🇩🇪"},
+  {code: "ar-SA", name: "Arabic — العربية", flag: "🇸🇦"},
+  {code: "ja-JP", name: "Japanese — 日本語", flag: "🇯🇵"},
+  {code: "th-TH", name: "Thai — ไทย", flag: "🇹🇭"}
 ];
 
-const selects = ['m1From','m1To','m2Left','m2Right'];
-selects.forEach(id => {
-  const el = document.getElementById(id);
-  el.innerHTML='';
-  LANGS.forEach(l => el.add(new Option(l.name,l.code)));
-});
-document.getElementById('m1From').value='hi-IN'; document.getElementById('m1To').value='ru-RU';
-document.getElementById('m2Left').value='hi-IN'; document.getElementById('m2Right').value='ru-RU';
+const VOICES = [
+  {name: "Male Adult", lang: "en-US", voice: "Google US English Male"},
+  {name: "Female Adult", lang: "en-US", voice: "Google US English Female"},
+  {name: "Male Child", lang: "en-US", voice: "Google US English Male Child"},
+  {name: "Female Child", lang: "en-US", voice: "Google US English Female Child"},
+  {name: "Deep Male", lang: "en-US", voice: "Google US English Deep Male"}
+];
 
-function switchMode(m){
-  ['direct','twoway','practice'].forEach(x=>document.getElementById('mode-'+x).style.display='none');
-  document.getElementById('mode-'+m).style.display='block';
-  document.querySelectorAll('.tab-btn').forEach((b,i)=>{b.classList.toggle('active',(m==='direct'&&i===0)||(m==='twoway'&&i===1)||(m==='practice'&&i===2)));}
+const fromSel = document.getElementById("callLangFrom");
+const toSel = document.getElementById("callLangTo");
+LANGS.forEach(l => { fromSel.add(new Option(l.name, l.code)); toSel.add(new Option(l.name, l.code)); });
+fromSel.value = "hi-IN"; toSel.value = "ru-RU";
+
+// Voice dropdown init
+function initVoiceSelect() {
+  const el = document.getElementById("voiceSelect");
+  el.innerHTML = "";
+  VOICES.forEach(v => el.add(new Option(v.name, v.lang + "|" + v.voice)));
+}
+initVoiceSelect();
+
+// SMS Langs
+function initSmsLangs() {
+  const sel1 = document.getElementById("smsLangFrom");
+  const sel2 = document.getElementById("smsLangTo");
+  sel1.innerHTML = ""; sel2.innerHTML = "";
+  LANGS.forEach(l => { sel1.add(new Option(l.name, l.code)); sel2.add(new Option(l.name, l.code)); });
+  sel1.value = "hi-IN"; sel2.value = "en-US";
+}
+initSmsLangs();
+
+// State
+let isCallActive = true;
+let isMuted = false;
+let isSpeakerOn = true;
+let callSeconds = 0;
+let callTimerInterval = null;
+let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let callRecognition = null;
+
+function updateFlags() {
+  const f1 = LANGS.find(l => l.code === document.getElementById("callLangFrom").value);
+  const f2 = LANGS.find(l => l.code === document.getElementById("callLangTo").value);
+  if(f1) document.getElementById("flagFrom").textContent = f1.flag;
+  if(f2) document.getElementById("flagTo").textContent = f2.flag;
+  document.getElementById("waveStatusText").textContent = "Translating to " + (f2 ? f2.name : "") + " in Voice";
+}
+function onLangChange() { updateFlags(); if(isCallActive) restartCallSpeech(); }
+function swapCallLangs() {
+  const a = fromSel.value; fromSel.value = toSel.value; toSel.value = a;
+  updateFlags();
+}
+function swapSmsLangs() {
+  const s1 = document.getElementById("smsLangFrom");
+  const s2 = document.getElementById("smsLangTo");
+  const tmp = s1.value; s1.value = s2.value; s2.value = tmp;
 }
 
-async function translate(text, from, to){
-  const fb=from.slice(0,2), tb=to.slice(0,2);
-  if(fb===tb) return text;
-  try{
-    const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${fb}&tl=${tb}&dt=t&q=${encodeURIComponent(text)}`);
-    const d=await r.json();
-    return d[0].map(p=>p[0]).join('');
-  }catch(e){return 'Translation error.';}
+// Timer
+function startCallTimer() {
+  clearInterval(callTimerInterval);
+  callSeconds = 0;
+  callTimerInterval = setInterval(() => {
+    callSeconds++;
+    const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+    const s = String(callSeconds % 60).padStart(2, '0');
+    document.getElementById("callTimerDisplay").textContent = m + ":" + s + " · Live";
+  }, 1000);
+}
+function stopCallTimer() { clearInterval(callTimerInterval); document.getElementById("callTimerDisplay").textContent = "Call Ended"; }
+
+// Translation API
+async function translateText(text, fromCode, toCode) {
+  if(!text.trim()) return "";
+  const fb = fromCode.slice(0,2);
+  const tb = toCode.slice(0,2);
+  if(fb === tb) return text;
+  try {
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${fb}&tl=${tb}&dt=t&q=${encodeURIComponent(text)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    return data[0].map(p => p[0]).join("");
+  } catch(e) { return text; }
 }
 
-let activeRec=null;
-
-function stopRec(){
-  if(activeRec){try{activeRec.stop();}catch(e){}activeRec=null;}
-  listening1=false;listeningLeft=false;listeningRight=false;listeningP=false;
-  document.querySelectorAll('.big-mic').forEach(b=>b.classList.remove('on'));
-  document.querySelectorAll('.status-text').forEach(s=>{s.textContent='Mic OFF';s.className='status-text';});
+// TTS with voice character
+function speakVoice(text, langCode) {
+  if(!isSpeakerOn || !text || !('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = langCode;
+  u.rate = 0.95;
+  const vsel = document.getElementById("voiceSelect").value;
+  if(vsel) {
+    const [lc, vname] = vsel.split("|");
+    const voices = speechSynthesis.getVoices();
+    const v = voices.find(x => x.lang === lc && x.name === vname);
+    if(v) u.voice = v;
+  } else {
+    const base = langCode.slice(0,2);
+    const voices = speechSynthesis.getVoices();
+    const v = voices.find(x => (x.lang||"").toLowerCase().startsWith(base));
+    if(v) u.voice = v;
+  }
+  speechSynthesis.speak(u);
 }
 
-let listening1=false;
-function toggleMic(which){
-  const btn=document.getElementById('m1MicBtn');
-  const status=document.getElementById('m1Status');
-  const sr=document.getElementById('m1Src');
-  const tgt=document.getElementById('m1Tgt');
-  if(listening1){
-    stopRec(); btn.classList.remove('on'); status.textContent='Mic OFF'; status.className='status-text';
+// --- LIVE CALL RECOGNITION ---
+function startCallEngine() {
+  if(!SR) return;
+  if(callRecognition) { try{callRecognition.abort();}catch(e){} }
+  callRecognition = new SR();
+  callRecognition.continuous = true; callRecognition.interimResults = true;
+  callRecognition.lang = document.getElementById("callLangFrom").value;
+  callRecognition.onstart = () => document.getElementById("waveBarsContainer").classList.add("active");
+  callRecognition.onresult = async (event) => {
+    if(isMuted) return;
+    let final = "", interim = "";
+    for(let i = event.resultIndex; i < event.results.length; i++) {
+      if(event.results[i].isFinal) final += event.results[i][0].transcript;
+      else interim += event.results[i][0].transcript;
+    }
+    const cur = (final || interim).trim();
+    if(cur) {
+      const trans = await translateText(cur, document.getElementById("callLangFrom").value, document.getElementById("callLangTo").value);
+      appendLiveBubble(cur, trans);
+      if(final) speakVoice(trans, document.getElementById("callLangTo").value);
+    }
+  };
+  callRecognition.onerror = (e) => {};
+  callRecognition.onend = () => {
+    if(isCallActive && !isMuted) { try{ callRecognition.start(); }catch(e){} }
+    else { document.getElementById("waveBarsContainer").classList.remove("active"); }
+  };
+  try{ callRecognition.start(); }catch(e){}
+}
+function restartCallSpeech() {
+  if(!isCallActive) return;
+  try{ callRecognition.abort(); }catch(e){}
+  startCallEngine();
+}
+function appendLiveBubble(orig, trans) {
+  const ca = document.getElementById("liveChatArea");
+  const last = ca.lastElementChild;
+  if(last && last.dataset.pending === "true") {
+    last.querySelector(".bubble-orig").textContent = orig;
+    last.querySelector(".bubble-trans-text").textContent = trans;
     return;
   }
-  stopRec();
-  const rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
-  rec.continuous=true; rec.interimResults=true; rec.lang=document.getElementById('m1From').value;
-  rec.onresult=(e)=>{
-    let final='', interim='';
-    for(let i=e.resultIndex;i<e.results.length;i++){
-      if(e.results[i].isFinal) final+=e.results[i][0].transcript;
-      else interim+=e.results[i][0].transcript;
-    }
-    sr.value=final||interim;
-    translate(final||interim, document.getElementById('m1From').value, document.getElementById('m1To').value).then(r=>{tgt.value=r;});
-  };
-  rec.onerror=()=>{stopRec();};
-  rec.onend=()=>{if(listening1){rec.start();}};
-  rec.start(); activeRec=rec; listening1=true; btn.classList.add('on'); status.textContent='🔴 Sun raha hoon...'; status.className='status-text on';
+  const b = document.createElement("div");
+  b.className = "call-bubble";
+  b.dataset.pending = "true";
+  b.innerHTML = `<div class="bubble-orig">${orig}</div><div class="bubble-trans-box"><div class="bubble-trans-label">🌐 Live Translation</div><div class="bubble-trans-text">${trans}</div></div>`;
+  ca.appendChild(b);
+  ca.scrollTop = ca.scrollHeight;
+  setTimeout(() => { b.dataset.pending = "false"; }, 1800);
 }
 
-let listeningLeft=false, listeningRight=false;
-function toggleMic2(side){
-  const btn=side==='left'?document.getElementById('m2LeftMic'):document.getElementById('m2RightMic');
-  const st=side==='left'?document.getElementById('m2LeftStatus'):document.getElementById('m2RightStatus');
-  const src=side==='left'?document.getElementById('m2LeftText'):document.getElementById('m2RightText');
-  const dst=side==='left'?document.getElementById('m2RightText'):document.getElementById('m2LeftText');
-  const langFrom=side==='left'?document.getElementById('m2Left').value:document.getElementById('m2Right').value;
-  const langTo=side==='left'?document.getElementById('m2Right').value:document.getElementById('m2Left').value;
-
-  if(side==='left'){
-    if(listeningLeft){stopRec();listeningLeft=false;btn.classList.remove('on');st.textContent='Left Mic OFF';return;}
-    else{listeningLeft=true;btn.classList.add('on');st.textContent='🔴 Left Sun raha hai...';st.className='status-text on';}
+function toggleMute() {
+  isMuted = !isMuted;
+  const btn = document.getElementById("muteBtn");
+  const lbl = document.getElementById("muteLabel");
+  if(isMuted) { btn.classList.add("active"); lbl.textContent = "Unmute"; if(callRecognition) try{callRecognition.abort();}catch(e){} }
+  else { btn.classList.remove("active"); lbl.textContent = "Mute"; if(isCallActive) restartCallSpeech(); }
+}
+function toggleSpeaker() {
+  isSpeakerOn = !isSpeakerOn;
+  const btn = document.getElementById("speakerBtn");
+  const lbl = document.getElementById("speakerLabel");
+  if(isSpeakerOn) { btn.classList.add("active"); lbl.textContent = "Speaker"; }
+  else { btn.classList.remove("active"); lbl.textContent = "Muted"; speechSynthesis.cancel(); }
+}
+function toggleCallState() {
+  isCallActive = !isCallActive;
+  const btn = document.getElementById("mainCallBtn");
+  if(isCallActive) {
+    btn.classList.remove("call-start-mode");
+    btn.style.transform = "rotate(0deg)";
+    btn.textContent = "📞";
+    btn.title = "End Call";
+    startCallTimer();
+    startCallEngine();
   } else {
-    if(listeningRight){stopRec();listeningRight=false;btn.classList.remove('on');st.textContent='Right Mic OFF';return;}
-    else{listeningRight=true;btn.classList.add('on');st.textContent='🔴 Right Sun raha hai...';st.className='status-text on';}
+    btn.classList.add("call-start-mode");
+    btn.style.transform = "rotate(135deg)";
+    btn.textContent = "📞";
+    btn.title = "Start Call";
+    stopCallTimer();
+    try{ callRecognition.abort(); }catch(e){}
+    speechSynthesis.cancel();
+    document.getElementById("waveBarsContainer").classList.remove("active");
   }
-
-  stopRec();
-  const rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
-  rec.continuous=true; rec.interimResults=true; rec.lang=langFrom;
-  rec.onresult=(e)=>{
-    let txt=''; for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)txt+=e.results[i][0].transcript;else txt+=e.results[i][0].transcript;}
-    src.value=txt;
-    translate(txt, langFrom, langTo).then(r=>dst.value=r);
-  };
-  rec.onerror=()=>{stopRec();};
-  rec.onend=()=>{if(listeningLeft||listeningRight){rec.start();}};
-  rec.start(); activeRec=rec;
 }
 
-let listeningP=false;
-function togglePracMic(){
-  const btn=document.getElementById('pracMicBtn'); const st=document.getElementById('pracStatus');
-  if(listeningP){stopRec();listeningP=false;btn.classList.remove('on');st.textContent='Mic OFF';return;}
-  stopRec();
-  const rec=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
-  rec.continuous=true; rec.interimResults=true; rec.lang='en-US';
-  rec.onresult=(e)=>{
-    let heard=''; for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)heard+=e.results[i][0].transcript;else heard+=e.results[i][0].transcript;}
-    document.getElementById('pracHeard').textContent=heard;
-  };
-  rec.onerror=()=>{stopRec();};
-  rec.onend=()=>{if(listeningP){rec.start();}};
-  rec.start(); activeRec=rec; listeningP=true; btn.classList.add('on'); st.textContent='🔴 Sun raha hoon... bolo!'; st.className='status-text on';
+// --- Modal ---
+function openMenuModal() { document.getElementById("featuresModal").classList.add("open"); showMenuHome(); }
+function closeMenuModal() { document.getElementById("featuresModal").classList.remove("open"); stopTutorMic(); stopSmsVoice(); }
+function showMenuHome() {
+  document.getElementById("modalHeaderTitle").textContent = "Special Features";
+  document.getElementById("menuChooserView").style.display = "flex";
+  document.getElementById("smsFeatureView").style.display = "none";
+  document.getElementById("tutorFeatureView").style.display = "none";
+}
+function openFeature(feat) {
+  document.getElementById("menuChooserView").style.display = "none";
+  if(feat === 'sms') { document.getElementById("modalHeaderTitle").textContent = "Voice & Text SMS"; document.getElementById("smsFeatureView").style.display = "flex"; }
+  else { document.getElementById("modalHeaderTitle").textContent = "AI English Tutor"; document.getElementById("tutorFeatureView").style.display = "flex"; loadTutorSentence(); }
 }
 
-function speak(txt,lang){
-  if(!txt||!('speechSynthesis' in window))return;
-  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(txt); u.lang=lang; u.rate=.95; speechSynthesis.speak(u);
+// --- SMS Feature (Google Translate Style) ---
+let smsRec = null; let isSmsRec = false;
+function toggleSmsVoice() {
+  if(!SR) return;
+  const btn = document.getElementById("smsVoiceBtn");
+  if(isSmsRec) { stopSmsVoice(); } else {
+    smsRec = new SR();
+    smsRec.lang = document.getElementById("smsLangFrom").value;
+    smsRec.onresult = async (e) => { await addSmsMessage(e.results[0][0].transcript, true); };
+    smsRec.onend = stopSmsVoice;
+    smsRec.start(); isSmsRec = true; btn.style.background = "#ef4444";
+  }
 }
-function speakResult(){
-  if(currentMode==='direct') speak(document.getElementById('m1Tgt').value, document.getElementById('m1To').value);
-  else if(currentMode==='twoway') speak(document.getElementById('m2RightText').value, document.getElementById('m2Right').value);
-  else speak(document.getElementById('pracEng').textContent,'en-US');
+function stopSmsVoice() { if(smsRec){try{smsRec.stop();}catch(e){}} smsRec=null; isSmsRec=false; document.getElementById("smsVoiceBtn").style.background="#0ea5e9"; }
+function focusSmsInput() { document.getElementById("smsTextInput").focus(); }
+function sendSmsText() {
+  const inp = document.getElementById("smsTextInput");
+  const t = inp.value.trim(); if(!t) return;
+  inp.value = "";
+  addSmsMessage(t, false);
 }
-function clearText(){
-  ['m1Src','m1Tgt','m2LeftText','m2RightText'].forEach(id=>document.getElementById(id).value='');
+async function addSmsMessage(text, isVoice) {
+  const fromC = document.getElementById("smsLangFrom").value;
+  const toC = document.getElementById("smsLangTo").value;
+  const trans = await translateText(text, fromC, toC);
+  const p1 = document.getElementById("smsPanel1");
+  const p2 = document.getElementById("smsPanel2");
+  // Side 1: source
+  p1.innerHTML = `<div style="font-size:11px;color:#38bdf8;font-weight:700;">${isVoice?'🎙️ Voice':'✉️ Text'}</div><div style="font-size:15px;font-weight:600;margin-top:2px;">${text}</div>`;
+  // Side 2: translation
+  p2.innerHTML = `<div style="font-size:14px;color:#4ade80;margin-top:4px;">↳ ${trans}</div>`;
+  speakVoice(trans, toC);
 }
 
-const PRACTICE_DB={
- basic:[{eng:'Hello, how are you?',hin:'नमस्ते, आप कैसे हैं?'},{eng:'My name is Sameer.',hin:'मेरा नाम समीर है।'},{eng:'Nice to meet you.',hin:'आपसे मिलकर खुशी हुई।'}],
- inter:[{eng:'Could you please help me?',hin:'क्या आप कृपया मेरी मदद कर सकते हैं?'},{eng:'I am learning English.',hin:'मैं अंग्रेजी सीख रहा हूँ।'}],
- adv:[{eng:'Technology has revolutionized communication.',hin:'प्रौद्योगिकी ने संचार में क्रांति ला दी है।'},{eng:'Consistency and dedication are essential.',hin:'निरंतरता और समर्पण आवश्यक हैं।'}]
+// --- Tutor Feature ---
+const TUTOR_DB = {
+  basic: [{eng:"Hello, how are you today?", hin:"नमस्ते, आज आप कैसे हैं?"},{eng:"What is your favorite food?", hin:"आपका पसंदीदा खाना क्या है?"},{eng:"I am learning to speak English.", hin:"मैं अंग्रेजी बोलना सीख रहा हूँ।"},{eng:"Nice to meet you.", hin:"आपसे मिलकर खुशी हुई।"}],
+  inter: [{eng:"Could you please explain this in more detail?", hin:"क्या आप कृपया इसे और विस्तार से समझा सकते हैं?"},{eng:"I have been practicing every day.", hin:"मैं हर दिन अभ्यास कर रहा हूँ।"},{eng:"Effective communication builds great relationships.", hin:"प्रभावी बातचीत बेहतरीन संबंध बनाती है।"}],
+  adv: [{eng:"Consistency and dedication are indispensable for excellence.", hin:"उत्कृष्टता के लिए निरंतरता और समर्पण अनिवार्य हैं।"},{eng:"Technology is reshaping global communication.", hin:"तकनीक वैश्विक संचार को बदल रही है।"}]
 };
-let pracIdx=0;
-function loadPracticeSentence(){
-  const lvl=document.getElementById('practiceLevel').value; const list=PRACTICE_DB[lvl]; const item=list[pracIdx%list.length];
-  document.getElementById('pracEng').textContent=item.eng; document.getElementById('pracHin').textContent=item.hin; document.getElementById('pracResult').style.display='none';
+let tutorLvl = 'basic'; let tutorIdx = 0;
+let tutorRec = null; let isTutorListening = false;
+function setTutorLevel(lvl, el) {
+  tutorLvl = lvl; tutorIdx = 0;
+  document.querySelectorAll(".lvl-pill").forEach(p => p.classList.remove("active"));
+  el.classList.add("active");
+  loadTutorSentence();
 }
-function nextSentence(){pracIdx++;loadPracticeSentence();}
-function speakOriginal(){speak(document.getElementById('pracEng').textContent,'en-US');}
+function loadTutorSentence() {
+  const list = TUTOR_DB[tutorLvl];
+  if(tutorIdx >= list.length) tutorIdx = 0;
+  const item = list[tutorIdx];
+  document.getElementById("tutorEngSentence").textContent = item.eng;
+  document.getElementById("tutorHinSentence").textContent = item.hin;
+  document.getElementById("tutorFeedbackArea").style.display = "none";
+}
+function nextTutorSentence() { tutorIdx++; loadTutorSentence(); }
+function speakTutorOriginal() { speakVoice(document.getElementById("tutorEngSentence").textContent, "en-US"); }
+function toggleTutorMic() {
+  const btn = document.getElementById("tutorMicBtn"); const st = document.getElementById("tutorStatus");
+  if(isTutorListening) { stopTutorMic(); }
+  else {
+    tutorRec = new SR(); tutorRec.lang = "en-US";
+    tutorRec.onstart = () => { isTutorListening = true; btn.classList.add("active"); st.textContent = "🔴 Bol raha hoon..."; };
+    tutorRec.onresult = (e) => {
+      const heard = e.results[0][0].transcript;
+      document.getElementById("tutorHeardText").textContent = heard;
+      evaluateTutor(heard, document.getElementById("tutorEngSentence").textContent);
+    };
+    tutorRec.onend = stopTutorMic;
+    tutorRec.start();
+  }
+}
+function stopTutorMic() { if(tutorRec){try{tutorRec.stop();}catch(e){}} tutorRec=null; isTutorListening=false; document.getElementById("tutorMicBtn").classList.remove("active"); document.getElementById("tutorStatus").textContent="Mic dabao aur bolo"; }
+function evaluateTutor(spoken, target) {
+  const clean = s => s.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
+  const sW = clean(spoken).split(' '); const tW = clean(target).split(' ');
+  let matches = 0; tW.forEach(w=>{ if(sW.includes(w)) matches++; });
+  const score = Math.round((matches/tW.length)*100);
+  const badge = document.getElementById("tutorAccuracyBadge");
+  document.getElementById("tutorFeedbackArea").style.display = "block";
+  if(score>=70) { badge.className="accuracy-pill acc-good"; badge.textContent="🌟 Shabash! Accuracy: "+score+"%"; }
+  else { badge.className="accuracy-pill acc-low"; badge.textContent="⚠️ Try Again! Accuracy: "+score+"%"; }
+}
 
-let currentMode='direct';
+// --- Global stop all for modal close ---
+function stopTutorMic() { document.getElementById("tutorMicBtn").classList.remove("active"); document.getElementById("tutorStatus").textContent="Mic dabao aur bolo"; if(tutorRec){try{tutorRec.stop();}catch(e){}} tutorRec=null; isTutorListening=false; }
+
+// Init
+window.onload = () => {
+  startCallTimer();
+  setTimeout(() => startCallEngine(), 600);
+};
 </script>
 </body>
 </html>
