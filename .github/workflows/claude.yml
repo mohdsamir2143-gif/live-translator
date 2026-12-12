@@ -2,6 +2,7 @@ name: Claude AI Integration
 
 on:
   push:
+  workflow_dispatch:
 
 jobs:
   review:
